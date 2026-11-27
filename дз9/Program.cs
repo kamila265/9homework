@@ -1,89 +1,42 @@
 ﻿using System;
+using System.Collections.Generic;
 
-//Интерфейсы 
-public interface IMovable { void MoveHorizontal(int d); void MoveVertical(int d); }
-public interface IColorable { void SetColor(string color); }
-
-
-public abstract class Figure
+//Интерфейс 
+public interface IGame
 {
-    public string Color { get; protected set; }
-    public bool IsVisible { get; set; }
-
-    public Figure(string color)
-    {
-        Color = color;
-        IsVisible = true; 
-    }
-
-    public void ToggleVisibility() { IsVisible = !IsVisible; }
-    
-    public virtual void PrintState()
-    {
-        Console.WriteLine($"Цвет: {Color}, Видимость: {(IsVisible ? "Да" : "Нет")}");
-    }
+    void Play(string teamName);
 }
 
-//Точка 
-public class Point : Figure, IMovable, IColorable
+//Игры 
+public class Beach : IGame { public void Play(string t) => Console.WriteLine($"{t} проходит пляж"); }
+public class Mousetrap : IGame { public void Play(string t) => Console.WriteLine($"{t} бежит через мышеловку"); }
+public class Sea : IGame { public void Play(string t) => Console.WriteLine($"{t} гребет по морю"); }
+public class Fishing : IGame { public void Play(string t) => Console.WriteLine($"{t} ловит рыбу"); }
+public class Postmen : IGame { public void Play(string t) => Console.WriteLine($"{t} разносит почту"); }
+public class Hill : IGame { public void Play(string t) => Console.WriteLine($"{t} поднимается на горку"); }
+
+//Наша новая игра
+public class Labyrinth : IGame { public void Play(string t) => Console.WriteLine($"{t} ищет выход из лабиринта"); }
+
+//Класс
+public class BigRace
 {
-    public int X { get; set; }
-    public int Y { get; set; }
+    private List<IGame> _games = new List<IGame>();
 
-    public Point(int x, int y, string color) : base(color)
+    //Добавление игры 
+    public void AddGame(IGame game) { _games.Add(game); }
+
+    //Проведение гонок для команд
+    public void StartRace(List<string> teams)
     {
-        X = x; Y = y;
-    }
-
-    public void MoveHorizontal(int distance) { X += distance; }
-    public void MoveVertical(int distance) { Y += distance; }
-    public void SetColor(string color) { Color = color; }
-
-    public override void PrintState()
-    {
-        Console.Write($"Точка (X:{X}, Y:{Y}). ");
-        base.PrintState(); 
-    }
-}
-
-//Окружность 
-public class Circle : Point
-{
-    public double Radius { get; set; }
-
-    public Circle(int x, int y, double radius, string color) : base(x, y, color)
-    {
-        Radius = radius;
-    }
-
-    public double GetArea() { return Math.PI * Radius * Radius; }
-
-    public override void PrintState()
-    {
-        Console.Write($"Окружность (R:{Radius}). ");
-        base.PrintState();
-        Console.WriteLine($"   -> Площадь: {GetArea():F2}");
-    }
-}
-
-//Прямоугольник 
-public class Rectangle : Point
-{
-    public int Width { get; set; }
-    public int Height { get; set; }
-
-    public Rectangle(int x, int y, int w, int h, string color) : base(x, y, color)
-    {
-        Width = w; Height = h;
-    }
-
-    public double GetArea() { return Width * Height; }
-
-    public override void PrintState()
-    {
-        Console.Write($"Прямоугольник (W:{Width}, H:{Height}). ");
-        base.PrintState();
-        Console.WriteLine($"   -> Площадь: {GetArea()}");
+        foreach (var game in _games)
+        {
+            Console.WriteLine($"\n Испытание ");
+            foreach (var team in teams)
+            {
+                game.Play(team);
+            }
+        }
     }
 }
 
@@ -91,19 +44,23 @@ class Program
 {
     static void Main()
     {
-        Circle c = new Circle(10, 10, 5.5, "Красный");
-        Rectangle r = new Rectangle(0, 0, 4, 6, "Синий");
+        Console.WriteLine("Большие гонки. Ведущий: Оливье Ганьян");
 
-        Console.WriteLine("--- До перемещения ---");
-        c.PrintState();
-        r.PrintState();
+        //Создаем команды
+        List<string> teams = new List<string> { "Испания", "Франция", "Китай", "Казахстан" };
 
-        c.MoveHorizontal(5);
-        c.SetColor("Зеленый");
-        r.ToggleVisibility();
+        //Настраиваем гонку 
+        BigRace race = new BigRace();
+        race.AddGame(new Beach());
+        race.AddGame(new Mousetrap());
+        race.AddGame(new Sea());
+        race.AddGame(new Fishing());
+        race.AddGame(new Postmen());
+        race.AddGame(new Hill());
+        
+        race.AddGame(new Labyrinth());
 
-        Console.WriteLine("\n--- После перемещения/изменений ---");
-        c.PrintState();
-        r.PrintState();
+        //Запуск
+        race.StartRace(teams);
     }
 }
