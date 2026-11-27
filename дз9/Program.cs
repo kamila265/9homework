@@ -1,59 +1,89 @@
 ﻿using System;
 
-//Создание интерфейса
-public interface ICipher
-{
-    string Encode(string text);
-    string Decode(string text);
-}
+//Интерфейсы 
+public interface IMovable { void MoveHorizontal(int d); void MoveVertical(int d); }
+public interface IColorable { void SetColor(string color); }
 
-//Класс АСipher 
-public class ACipher : ICipher
+
+public abstract class Figure
 {
-    public string Encode(string text)
+    public string Color { get; protected set; }
+    public bool IsVisible { get; set; }
+
+    public Figure(string color)
     {
-        char[] chars = text.ToCharArray();
-        for (int i = 0; i < chars.Length; i++)
-        {
-            if (char.IsLetter(chars[i])) 
-                chars[i] = (char)(chars[i] + 1); 
-        }
-        return new string(chars);
+        Color = color;
+        IsVisible = true; 
     }
 
-    public string Decode(string text)
+    public void ToggleVisibility() { IsVisible = !IsVisible; }
+    
+    public virtual void PrintState()
     {
-        char[] chars = text.ToCharArray();
-        for (int i = 0; i < chars.Length; i++)
-        {
-            if (char.IsLetter(chars[i]))
-                chars[i] = (char)(chars[i] - 1); 
-        }
-        return new string(chars);
+        Console.WriteLine($"Цвет: {Color}, Видимость: {(IsVisible ? "Да" : "Нет")}");
     }
 }
 
-//Класс BCipher 
-public class BCipher : ICipher
+//Точка 
+public class Point : Figure, IMovable, IColorable
 {
-    public string Encode(string text)
+    public int X { get; set; }
+    public int Y { get; set; }
+
+    public Point(int x, int y, string color) : base(color)
     {
-        char[] chars = text.ToCharArray();
-        for (int i = 0; i < chars.Length; i++)
-        {
-            if (char.IsLetter(chars[i]))
-            {
-                // Формула для отзеркаливания буквы
-                char baseChar = char.IsUpper(chars[i]) ? 'А' : 'а';
-                chars[i] = (char)(baseChar + ('я' - chars[i])); 
-            }
-        }
-        return new string(chars);
+        X = x; Y = y;
     }
 
-    public string Decode(string text)
+    public void MoveHorizontal(int distance) { X += distance; }
+    public void MoveVertical(int distance) { Y += distance; }
+    public void SetColor(string color) { Color = color; }
+
+    public override void PrintState()
     {
-        return Encode(text); 
+        Console.Write($"Точка (X:{X}, Y:{Y}). ");
+        base.PrintState(); 
+    }
+}
+
+//Окружность 
+public class Circle : Point
+{
+    public double Radius { get; set; }
+
+    public Circle(int x, int y, double radius, string color) : base(x, y, color)
+    {
+        Radius = radius;
+    }
+
+    public double GetArea() { return Math.PI * Radius * Radius; }
+
+    public override void PrintState()
+    {
+        Console.Write($"Окружность (R:{Radius}). ");
+        base.PrintState();
+        Console.WriteLine($"   -> Площадь: {GetArea():F2}");
+    }
+}
+
+//Прямоугольник 
+public class Rectangle : Point
+{
+    public int Width { get; set; }
+    public int Height { get; set; }
+
+    public Rectangle(int x, int y, int w, int h, string color) : base(x, y, color)
+    {
+        Width = w; Height = h;
+    }
+
+    public double GetArea() { return Width * Height; }
+
+    public override void PrintState()
+    {
+        Console.Write($"Прямоугольник (W:{Width}, H:{Height}). ");
+        base.PrintState();
+        Console.WriteLine($"   -> Площадь: {GetArea()}");
     }
 }
 
@@ -61,15 +91,19 @@ class Program
 {
     static void Main()
     {
-        string original = "Привет Мир";
-        Console.WriteLine("Оригинал: " + original);
+        Circle c = new Circle(10, 10, 5.5, "Красный");
+        Rectangle r = new Rectangle(0, 0, 4, 6, "Синий");
 
-        ICipher aCipher = new ACipher();
-        string encodedA = aCipher.Encode(original);
-        Console.WriteLine($"ACipher: {encodedA} -> Дешифровка: {aCipher.Decode(encodedA)}");
+        Console.WriteLine("--- До перемещения ---");
+        c.PrintState();
+        r.PrintState();
 
-        ICipher bCipher = new BCipher();
-        string encodedB = bCipher.Encode(original);
-        Console.WriteLine($"BCipher: {encodedB} -> Дешифровка: {bCipher.Decode(encodedB)}");
+        c.MoveHorizontal(5);
+        c.SetColor("Зеленый");
+        r.ToggleVisibility();
+
+        Console.WriteLine("\n--- После перемещения/изменений ---");
+        c.PrintState();
+        r.PrintState();
     }
 }
